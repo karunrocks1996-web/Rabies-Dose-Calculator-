@@ -1,0 +1,201 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anti Rabies Dose Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 600px;
+      margin: 30px auto;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 15px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    button {
+      background: #27ae60;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    button:hover {
+      background: #219150;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #ecf9f1;
+      border-left: 5px solid #27ae60;
+    }
+    .note {
+      margin-top: 20px;
+      font-size: 14px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Anti Rabies Dose Calculator (India)</h1><label for="category">Exposure Category (WHO / NCDC)</label>
+<select id="category">
+  <option value="II">Category II</option>
+  <option value="III">Category III</option>
+</select>
+
+<label for="prevVax">Previously Vaccinated?</label>
+<select id="prevVax">
+  <option value="no">No</option>
+  <option value="yes">Yes</option>
+</select>
+
+<label for="weight">Patient Weight (kg)</label>
+<input type="number" id="weight" placeholder="Enter weight in kg" />
+
+<label for="serum">Rabies Immunoglobulin Type</label>
+<select id="serum">
+  <option value="20">HRIG (20 IU/kg)</option>
+  <option value="40">ERIG (40 IU/kg)</option>
+</select>
+
+<label for="concentration">RIG Concentration (IU/ml)</label>
+<input type="number" id="concentration" placeholder="e.g. 150 IU/ml" />
+
+<button onclick="calculateRIG()">Calculate RIG Dose (IU & ml)</button>
+
+<div id="rigResult" class="result" style="display:none;"></div>
+
+<hr style="margin:30px 0;" />
+
+<label for="vaccine">Anti Rabies Vaccine Schedule</label>
+<select id="vaccine">
+  <option value="im">IM (Essen regimen: Days 0,3,7,14,28)</option>
+  <option value="id">ID (Updated TRC regimen)</option>
+</select>
+
+<button onclick="showVaccineDose()">Show Vaccine Dose</button>
+
+<button onclick="calculateDates()">Calculate Vaccine Dates</button>
+
+<div id="vaccineResult" class="result" style="display:none;"></div>
+<div id="dateResult" class="result" style="display:none;"></div>
+
+<div class="note">
+  <strong>For Registered Medical Practitioners Only</strong><br>
+  This tool follows Indian National Guidelines (NCDC / MoHFW). Clinical judgment prevails in all cases.<br><br>
+  <strong>Indian Guideline Summary (NCDC / MoHFW):</strong><br>
+  • Category II: Wound washing + ARV only<br>
+  • Category III: Wound washing + ARV + RIG<br>
+  • Previously vaccinated patients do NOT require RIG<br><br>
+  <strong>Important:</strong><br />
+  • RIG should be infiltrated locally as much as possible around wounds.<br />
+  • Remaining dose (if any) should be given IM at a site distant from vaccine.<br />
+  • Do not exceed calculated RIG dose.
+</div>
+
+  </div>  <script>
+    function calculateRIG() {
+      const category = document.getElementById('category').value;
+      const prevVax = document.getElementById('prevVax').value;
+      const weight = document.getElementById('weight').value;
+      const iuPerKg = document.getElementById('serum').value;
+
+      if (!weight || weight <= 0) {
+        alert('Please enter a valid weight');
+        return;
+      }
+
+      if (prevVax === 'yes' || category === 'II') {
+        document.getElementById('rigResult').style.display = 'block';
+        document.getElementById('rigResult').innerHTML =
+          '<strong>RIG Not Indicated</strong><br>As per Indian guidelines (Category II or previously vaccinated patient).';
+        return;
+      }
+
+      const totalIU = weight * iuPerKg;
+      const concentration = document.getElementById('concentration').value;
+      let mlText = '';
+
+      if (concentration && concentration > 0) {
+        const totalML = (totalIU / concentration).toFixed(2);
+        const vials = Math.ceil(totalML / 2);
+        mlText = `<br><strong>Total Volume:</strong> ${totalML} ml (${concentration} IU/ml)<br><strong>Approx Vials Needed (2 ml/vial):</strong> ${vials}`;
+      }
+
+      document.getElementById('rigResult').style.display = 'block';
+      document.getElementById('rigResult').innerHTML =
+        `<strong>Total RIG Dose:</strong><br>${totalIU} IU (${iuPerKg} IU/kg × ${weight} kg)${mlText}`;
+    }
+
+    function showVaccineDose() {
+      const vaccine = document.getElementById('vaccine').value;
+      let text = '';
+
+      if (vaccine === 'im') {
+        text = 'IM Regimen (Essen):<br>Day 0, 3, 7, 14, 28 — 1 full IM dose';
+      } else {
+        text = 'ID Regimen (Updated TRC – India):<br>0.1 ml ID at 2 sites on Days 0, 3, 7, 28';
+      }
+
+      document.getElementById('vaccineResult').style.display = 'block';
+      document.getElementById('vaccineResult').innerHTML = text;
+    }
+
+    function calculateDates() {
+      const vaccine = document.getElementById('vaccine').value;
+      const today = new Date();
+      let days = [];
+
+      if (vaccine === 'im') {
+        days = [0, 3, 7, 14, 28];
+      } else {
+        days = [0, 3, 7, 28];
+      }
+
+      let result = '<strong>Vaccine Dates:</strong><br>';
+      days.forEach(d => {
+        const date = new Date(today);
+        date.setDate(today.getDate() + d);
+        result += `Day ${d}: ${date.toDateString()}<br>`;
+      });
+
+      document.getElementById('dateResult').style.display = 'block';
+      document.getElementById('dateResult').innerHTML = result;
+    }
+      const vaccine = document.getElementById('vaccine').value;
+      let text = '';
+
+      if (vaccine === 'im') {
+        text = 'IM Regimen (Essen):<br>1 dose IM on Days 0, 3, 7, 14, and 28';
+      } else {
+        text = 'ID Regimen (Updated TRC):<br>0.1 ml ID at 2 sites on Days 0, 3, 7, and 28';
+      }
+
+      document.getElementById('vaccineResult').style.display = 'block';
+      document.getElementById('vaccineResult').innerHTML = text;
+    }
+  </script></body>
+</html>
